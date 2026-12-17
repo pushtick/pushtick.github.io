@@ -1,18 +1,52 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Delete your KnitOne account · Pushtick</title></head><body><main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Delete your KnitOne account · Pushtick</title>
+<style>
+form,.step{margin:16px 0}label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;max-width:360px;padding:10px 12px;border-radius:10px;border:1px solid #2a2f26;background:#151912;color:var(--text);font:inherit}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{margin-top:12px;padding:10px 18px;border-radius:10px;border:0;background:var(--accent);color:#0d0f0c;font:inherit;font-weight:700;cursor:pointer}
+button.danger{background:#e2725b;color:#0d0f0c}button.link{background:none;color:var(--accent);padding:0;margin-left:12px;font-weight:400;text-decoration:underline}
+button:disabled{opacity:.6;cursor:wait}.msg{margin-top:12px;padding:10px 14px;border-radius:10px;background:#151912;border:1px solid #2a2f26}
+.msg.error{border-color:#e2725b}.msg.done{border-color:var(--accent)}[hidden]{display:none!important}
+</style></head><body><main>
 <a class="brand" href="/"><span class="logo">&gt;✓</span>Pushtick</a>
 <h1>Delete your KnitOne account</h1>
 <p>KnitOne is made by Pushtick. You can delete your KnitOne account and its data in either of these ways.</p>
 <h2>In the app</h2>
 <ol>
 <li>Open KnitOne and sign in.</li>
-<li>Go to <strong>More → Settings → Account → Delete account</strong>.</li>
-<li>Confirm by signing in again.</li>
+<li>Go to <strong>More → Account → Delete my account</strong>.</li>
+<li>Confirm in the dialog. You are signed out, and KnitOne's data for your account is removed from that phone.</li>
 </ol>
 <h2>Without the app</h2>
+<p>We email you a code to check that the account is yours. Nothing is deleted until you confirm.</p>
+<noscript><p class="msg">This form needs JavaScript. You can also ask by email (below).</p></noscript>
+
+<form id="email-step">
+<label for="email">Email address you use for KnitOne</label>
+<input id="email" type="email" autocomplete="email" required>
+<button type="submit">Email me a code</button>
+</form>
+
+<form id="code-step" hidden>
+<p>If an account exists for <strong id="sent-to"></strong>, we sent it an email with a code. Check your spam folder if it does not arrive.</p>
+<label for="code">Code from the email</label>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required>
+<button type="submit">Continue</button><button type="button" class="link" id="restart">Use another email</button>
+</form>
+
+<div id="confirm-step" class="step" hidden>
+<p>The code is correct. Delete the KnitOne account of <strong id="confirm-email"></strong>?</p>
+<p class="dim">You have 30 days to change your mind (see below). After that your profile, sign-in and personal workspace are deleted.</p>
+<button type="button" class="danger" id="delete">Delete my account</button><button type="button" class="link" id="cancel">Keep my account</button>
+</div>
+
+<div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
+
+<h3>Or by email</h3>
 <p>Email <a href="mailto:hello@pushtick.com?subject=Delete%20my%20KnitOne%20account">hello@pushtick.com</a> from the email address you use for KnitOne, with the subject "Delete my KnitOne account". We reply to that address to confirm the request, so no one else can delete your account.</p>
 <h2>Before you delete</h2>
 <ul>
-<li>If you are the only <strong>Owner</strong> of a company, first make another member the Owner, or close the company.</li>
+<li>If you are the <strong>Owner</strong> of a company, first make another member the Owner, or close the company. Until then the deletion is refused.</li>
 <li>Work that has not synced from your phone yet will be lost. Export it first if you need it.</li>
 </ul>
 <h2>What is deleted and what is kept</h2>
@@ -22,7 +56,114 @@
 <li><strong>Your Google Drive backups</strong> are in your own Drive and are not deleted by us. You can remove them in Google Drive (Settings → Manage apps).</li>
 </ul>
 <h2>How long it takes</h2>
-<p>For 30 days after your request, you can sign in to cancel the deletion. After 30 days the data is permanently deleted. Copies in our encrypted disaster-recovery backups expire within about eight weeks.</p>
+<p>For 30 days after your request, you can cancel it: sign in to the KnitOne app and tap <strong>Keep my account</strong>. After 30 days the data is permanently deleted. Copies in our encrypted disaster-recovery backups expire within about eight weeks.</p>
 <p>See the <a href="/knitone/privacy">KnitOne Privacy Policy</a> for details.</p>
 <nav><a href="/">Home</a><a href="/knitone/">KnitOne</a><a href="/knitone/privacy">KnitOne Privacy</a><a href="/knitone/delete-account">Delete account</a><span class="dim">Contact: <a href="mailto:hello@pushtick.com">hello@pushtick.com</a></span></nav>
-</main></body></html>
+</main>
+<script>
+// KnitOne's Supabase project. The publishable key is public (it also ships in the app); the server's rules decide.
+const API = "https://pfxdeduqnanvbnkvtagg.supabase.co";
+const KEY = "sb_publishable_nFnL7fi_mSl4CzW5oXq0bA_FIwB2QRY";
+const $ = id => document.getElementById(id);
+let email = "", token = null;
+
+async function call(method, path, body, auth) {
+  const headers = { apikey: KEY, "Content-Type": "application/json" };
+  if (auth) headers.Authorization = "Bearer " + auth;
+  let res;
+  try {
+    res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch (e) {
+    throw { status: 0, message: "No connection. Check the internet and try again." };
+  }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) {}
+  if (!res.ok) throw { status: res.status, message: (data && (data.message || data.msg || data.error_description)) || "HTTP " + res.status };
+  return data;
+}
+
+function show(step) {
+  for (const id of ["email-step", "code-step", "confirm-step"]) $(id).hidden = id !== step;
+}
+function say(text, kind) {
+  const m = $("msg");
+  m.hidden = !text;
+  m.textContent = text || "";
+  m.className = "msg" + (kind ? " " + kind : "");
+}
+async function busy(button, work) {
+  button.disabled = true;
+  try { await work(); } finally { button.disabled = false; }
+}
+
+$("email-step").addEventListener("submit", e => {
+  e.preventDefault();
+  busy(e.submitter || e.target.querySelector("button"), async () => {
+    say("");
+    email = $("email").value.trim();
+    try {
+      // create_user: false, so this never makes a new account.
+      await call("POST", "/auth/v1/otp", { email, create_user: false });
+    } catch (err) {
+      if (err.status === 0) return say(err.message, "error");
+      if (err.status === 429) return say("Too many requests. Wait a minute, then try again.", "error");
+      // Any other refusal looks the same as success, so this page does not tell who has an account.
+    }
+    $("sent-to").textContent = email;
+    $("code").value = "";
+    show("code-step");
+    $("code").focus();
+  });
+});
+
+$("code-step").addEventListener("submit", e => {
+  e.preventDefault();
+  busy(e.submitter || e.target.querySelector("button"), async () => {
+    say("");
+    try {
+      const session = await call("POST", "/auth/v1/verify", { type: "email", email, token: $("code").value.trim() });
+      token = session.access_token;
+    } catch (err) {
+      return say(err.status === 0 ? err.message : "That code is wrong or has expired. Ask for a new code.", "error");
+    }
+    $("confirm-email").textContent = email;
+    show("confirm-step");
+  });
+});
+
+$("restart").addEventListener("click", () => { say(""); show("email-step"); $("email").focus(); });
+
+// Ends only this page's session: the app on the user's phones stays signed in.
+async function signOut() {
+  if (!token) return;
+  try { await call("POST", "/auth/v1/logout?scope=local", undefined, token); } catch (e) {}
+  token = null;
+}
+
+$("cancel").addEventListener("click", async () => {
+  await signOut();
+  show("email-step");
+  say("Nothing was deleted.", "done");
+});
+
+$("delete").addEventListener("click", e => busy(e.currentTarget, async () => {
+  say("");
+  try {
+    await call("POST", "/rest/v1/rpc/request_account_deletion", {}, token);
+  } catch (err) {
+    // For a company Owner the server explains what to do first.
+    return say(err.status === 401 ? "Your session ended. Ask for a new code." : err.message, "error");
+  }
+  let date = null;
+  try {
+    const rows = await call("GET", "/rest/v1/account_deletion_requests?select=purge_after&status=eq.requested&order=purge_after&limit=1", undefined, token);
+    if (rows && rows[0]) date = new Date(rows[0].purge_after);
+  } catch (err) {}
+  await signOut();
+  $("confirm-step").hidden = true;
+  const when = date ? "on " + date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "in 30 days";
+  say("Deletion requested. Your account will be deleted " + when + ". To cancel before then, sign in to the KnitOne app and tap Keep my account.", "done");
+}));
+</script>
+</body></html>
