@@ -24,6 +24,7 @@ button:disabled{opacity:.6;cursor:wait}.msg{margin-top:12px;padding:10px 14px;bo
 <form id="email-step">
 <label for="email">Email address you use for KnitOne</label>
 <input id="email" type="email" autocomplete="email" required>
+<div id="captcha"></div>
 <button type="submit">Email me a code</button>
 </form>
 
@@ -64,6 +65,16 @@ button:disabled{opacity:.6;cursor:wait}.msg{margin-top:12px;padding:10px 14px;bo
 // KnitOne's Supabase project. The publishable key is public (it also ships in the app); the server's rules decide.
 const API = "https://pfxdeduqnanvbnkvtagg.supabase.co";
 const KEY = "sb_publishable_nFnL7fi_mSl4CzW5oXq0bA_FIwB2QRY";
+// Cloudflare Turnstile site key (public), the same widget the app uses. Blank while CAPTCHA is off in Supabase.
+const TURNSTILE_SITE_KEY = "";
+if (TURNSTILE_SITE_KEY) {
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=renderCaptcha&render=explicit";
+  s.async = true;
+  document.head.appendChild(s);
+}
+let captchaWidget = null;
+window.renderCaptcha = () => { captchaWidget = turnstile.render("#captcha", { sitekey: TURNSTILE_SITE_KEY }); };
 const $ = id => document.getElementById(id);
 let email = "", token = null;
 
@@ -103,10 +114,18 @@ $("email-step").addEventListener("submit", e => {
     say("");
     email = $("email").value.trim();
     try {
-      // create_user: false, so this never makes a new account.
-      await call("POST", "/auth/v1/otp", { email, create_user: false });
+      // create_user: false, so this never makes a new account. The CAPTCHA token is single-use.
+      const body = { email, create_user: false };
+      if (TURNSTILE_SITE_KEY) {
+        const token = captchaWidget === null ? "" : turnstile.getResponse(captchaWidget);
+        if (!token) return say("Wait for the security check above to finish, then try again.", "error");
+        body.gotrue_meta_security = { captcha_token: token };
+        turnstile.reset(captchaWidget);
+      }
+      await call("POST", "/auth/v1/otp", body);
     } catch (err) {
       if (err.status === 0) return say(err.message, "error");
+      if (/captcha/i.test(err.message || "")) return say("The security check failed. Try again.", "error");
       if (err.status === 429) return say("Too many requests. Wait a minute, then try again.", "error");
       // Any other refusal looks the same as success, so this page does not tell who has an account.
     }
@@ -150,7 +169,7 @@ $("cancel").addEventListener("click", async () => {
 $("delete").addEventListener("click", e => busy(e.currentTarget, async () => {
   say("");
   try {
-    await call("POST", "/rest/v1/rpc/request_account_deletion", {}, token);
+    await call("POST", "/rest/v1/rpc/request_account_deletion", { p_via: "web" }, token);
   } catch (err) {
     // For a company Owner the server explains what to do first.
     return say(err.status === 401 ? "Your session ended. Ask for a new code." : err.message, "error");
