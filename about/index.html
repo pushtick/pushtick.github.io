@@ -1,12 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f6f2"><link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=2">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0d0f0c"><meta name="theme-color" media="(prefers-color-scheme:light)" content="#f6f7f2"><link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=3">
 <title>About Pushtick — Studio &amp; Developer Notes</title>
-<meta name="description" content="Meet Bilawal Ali, the senior backend developer in Faisalabad, Pakistan behind Pushtick and KnitOne: skills, experience, projects and how to get in touch.">
+<meta name="description" content="Pushtick is a small app studio in Pakistan. Read what we make, how we build KnitOne, our Android knitwear costing app, and how to get in touch with us.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://pushtick.com/about/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Pushtick">
 <meta property="og:url" content="https://pushtick.com/about/">
 <meta property="og:title" content="About Pushtick — Studio &amp; Developer Notes">
-<meta property="og:description" content="Meet Bilawal Ali, the senior backend developer in Faisalabad, Pakistan behind Pushtick and KnitOne: skills, experience, projects and how to get in touch."></head><body>
+<meta property="og:description" content="Pushtick is a small app studio in Pakistan. Read what we make, how we build KnitOne, our Android knitwear costing app, and how to get in touch with us."></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="/"><span class="logo" aria-hidden="true">&gt;✓</span><span class="word">Pushtick</span></a>
@@ -16,76 +16,38 @@
 <main id="main" class="wrap">
 
 <section class="hero">
-<p class="eyebrow">The developer behind Pushtick</p>
-<h1>Bilawal Ali</h1>
-<p class="lead">Senior backend developer with 5+ years of building and tuning production web apps in Laravel and PHP: REST APIs, database performance and payment integrations, from architecture to deployment and server care. Based in Faisalabad, Pakistan.</p>
-<p><span class="badge">Open to part-time remote work · about 20 hours a week</span></p>
-<div class="actions"><a class="btn" href="#contact">Get in touch</a><a class="btn ghost" href="https://www.linkedin.com/in/bilawal-ali-84b13a233" rel="noopener noreferrer">LinkedIn</a></div>
+<p class="eyebrow">About Pushtick</p>
+<h1>A small studio that makes its own apps.</h1>
+<p class="lead">Pushtick is an app studio in Pakistan. We build mobile apps for people who have a specific job to do, starting with knitwear costing.</p>
+<div class="actions"><a class="btn" href="/knitone/">See KnitOne</a><a class="btn ghost" href="#contact">Get in touch</a></div>
 </section>
 
 <section class="section">
-<h2>Skills</h2>
+<h2>What we make</h2>
 <div class="apps">
-<div class="card"><h3>Backend</h3><p class="dim">PHP 8, Laravel 5 to 11, Node.js, JavaScript. Queues and background jobs, cron, webhooks, caching, auth, custom packages and CLI commands.</p></div>
-<div class="card"><h3>Databases</h3><p class="dim">MySQL 8, PostgreSQL, MariaDB, Redis. Query optimization, indexing and replication.</p></div>
-<div class="card"><h3>APIs and payments</h3><p class="dim">RESTful API design, Stripe, PayPal, Firebase, Pusher, AWS S3 and other third-party APIs.</p></div>
-<div class="card"><h3>Servers</h3><p class="dim">Linux (Ubuntu, AlmaLinux), Nginx, Apache, WHM/cPanel, Git, Composer, deployment automation, SSL/TLS, fail2ban and iptables.</p></div>
+<div class="card"><h3>KnitOne</h3><p><span class="status">In testing on Google Play</span></p><p class="dim">An Android app for costing knitted fabric, cut-and-sew knit garments and flat-knit sweaters. Made for knitting mills, garment factories, merchandisers and textile students.</p><p><a href="/knitone/">About KnitOne</a></p></div>
+<div class="card"><h3>Short videos</h3><p class="dim">We explain how the internet, servers, security and code work. The scripts, animations and music are our own, and we check the facts and run every code example.</p><p><a href="https://www.instagram.com/pushtickhq/" rel="noopener noreferrer">Watch on Instagram</a></p></div>
 </div>
 </section>
 
 <section class="section">
-<h2>Experience</h2>
-<div class="card job">
-<h3>Senior Backend Developer · Tecbeck</h3><p class="dim">2020 to now · Onsite, Faisalabad</p>
-<ul>
-<li>Lead backend development of production Laravel apps serving thousands of active users.</li>
-<li>Cut key API response times by 60–70% with query optimization, indexing and caching.</li>
-<li>Built Stripe and PayPal payment flows: subscriptions, webhooks and payouts.</li>
-<li>Set up MySQL ↔ MariaDB replication with automated backups.</li>
-<li>Built REST APIs for web and mobile (iOS and Android) apps, and real-time features with WebSockets, Pusher and Firebase.</li>
-<li>Optimized queries on tables with 100K+ records to under 500 ms.</li>
-<li>Run Linux servers (Nginx, Apache), deployments and SSL. Mentor junior developers and do code reviews.</li>
-</ul>
+<h2>Developer notes</h2>
+<p class="section-intro">How KnitOne is put together, and why.</p>
+<div class="apps three">
+<div class="card"><h3>The phone comes first</h3><p class="dim">KnitOne is built with Kotlin and keeps your work in a Room database on the device, so it works offline.</p></div>
+<div class="card"><h3>Sync for teams</h3><p class="dim">Supabase handles sign-in and syncs data between your devices and your company team over encrypted connections.</p></div>
+<div class="card"><h3>Figures you can check</h3><p class="dim">Each calculator shows its formula and source, so you can check a figure before you quote it.</p></div>
 </div>
-<div class="card job">
-<h3>Backend Developer · UNIAL</h3><p class="dim">2018 to 2020 · Onsite, Faisalabad</p>
-<ul>
-<li>Built local e-commerce websites with PHP and CodeIgniter 3.</li>
-<li>Turned partial modules by senior developers into complete production systems.</li>
-<li>Integrated third-party APIs.</li>
-</ul>
-</div>
-</section>
-
-<section class="section">
-<h2>Projects</h2>
-<div class="card job">
-<h3>KnitOne · my own app</h3>
-<p class="dim">Knitwear costing app for Android, built with Kotlin, Room and Supabase. Now in testing on Google Play. <a href="/knitone/">About KnitOne</a></p>
-</div>
-<p class="dim small">Most client work was done under company or NDA agreements in private repositories, so these describe the kind and size of systems I worked on:</p>
-<ul>
-<li><strong>Social and video platform:</strong> Laravel backend with real-time feeds and AWS S3 storage, serving 5,000+ users.</li>
-<li><strong>Ride-hailing system:</strong> GPS tracking, Stripe payments and automated driver payouts.</li>
-<li><strong>Property listing portal:</strong> 100K+ records with advanced search and heavy database optimization.</li>
-<li><strong>Database replication system:</strong> MySQL/MariaDB two-way sync with automated backups and recovery.</li>
-</ul>
-</section>
-
-<section class="section">
-<h2>Education and languages</h2>
-<p>BS Computer Science, National Textile University, Faisalabad (2014–2018).<br>English (professional), Urdu (native).</p>
 </section>
 
 <section id="contact" class="section">
 <h2>Get in touch</h2>
-<p>I work part-time and remote, about 20 hours a week, from 10 PM to 2 AM Pakistan time, which overlaps well with US working hours.</p>
+<p class="section-intro">Questions about KnitOne, or an idea for an app your trade needs? Write to us.</p>
 <div class="socials">
-<a class="card social" href="mailto:bilawalali6243@gmail.com"><strong>Email</strong><span class="dim">bilawalali6243@gmail.com</span></a>
-<a class="card social" href="https://www.linkedin.com/in/bilawal-ali-84b13a233" rel="noopener noreferrer"><strong>LinkedIn</strong><span class="dim">bilawal-ali-84b13a233</span></a>
-<a class="card social" href="https://github.com/mba8487143" rel="noopener noreferrer"><strong>GitHub</strong><span class="dim">mba8487143</span></a>
+<a class="card social" href="mailto:hello@pushtick.com"><strong>Email</strong><span class="dim">hello@pushtick.com</span></a>
+<a class="card social" href="https://www.instagram.com/pushtickhq/" rel="noopener noreferrer"><strong>Instagram</strong><span class="dim">@pushtickhq</span></a>
+<a class="card social" href="https://www.facebook.com/1323108337562181" rel="noopener noreferrer"><strong>Facebook</strong><span class="dim">Pushtick</span></a>
 </div>
 </section>
-
 </main>
 <footer class="site-footer"><nav class="wrap" aria-label="Footer"><a href="/">Home</a><a href="/about/">About</a><a href="/knitone/">KnitOne</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="mailto:hello@pushtick.com">hello@pushtick.com</a></nav></footer></body></html>
